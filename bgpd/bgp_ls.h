@@ -86,23 +86,6 @@ extern void bgp_ls_nlri_format(struct bgp_ls_nlri *nlri, char *buf, size_t buf_l
 extern void bgp_ls_init(struct bgp *bgp);
 extern void bgp_ls_cleanup(struct bgp *bgp);
 
-static inline bool advertise_bgp_ls_routes(const struct bgp *bgp_vrf, afi_t afi)
-{
-	// uint16_t flags = bgp_vrf->af_flags[AFI_L2VPN][SAFI_EVPN];
-
-	// if (!bgp_vrf->l3vni)
-	// 	return 0;
-
-	// if (afi == AFI_IP && CHECK_FLAG(flags, BGP_L2VPN_EVPN_ADV_IPV4_UNICAST_GW_IP))
-	// 	return 1;
-	// if (afi == AFI_IP6 && CHECK_FLAG(flags, BGP_L2VPN_EVPN_ADV_IPV6_UNICAST_GW_IP))
-	// 	return 1;
-
-	// return 0;
-
-	return true;
-}
-
 extern bool is_route_injectable_into_bgp_ls_non_supp(struct bgp_path_info *pi);
 extern bool is_route_injectable_into_bgp_ls(struct bgp_path_info *pi);
 extern void bgp_bgp_ls_export_route(struct bgp *bgp, struct bgp_dest *dest,

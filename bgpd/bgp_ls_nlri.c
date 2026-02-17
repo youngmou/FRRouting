@@ -4419,6 +4419,7 @@ void bgp_ls_nlri_display(struct vty *vty, struct bgp_ls_nlri *nlri)
 		if (BGP_LS_TLV_CHECK(prefix_desc->present_tlvs,
 				     BGP_LS_PREFIX_DESC_BGP_ROUTE_TYPE_BIT)) {
 			const char *bgp_rt_str = NULL;
+
 			switch (prefix_desc->bgp_route_type) {
 			case BGP_LS_BGP_RT_LOCAL:
 				bgp_rt_str = "Local";

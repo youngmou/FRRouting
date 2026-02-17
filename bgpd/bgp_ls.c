@@ -840,50 +840,6 @@ void bgp_ls_cleanup(struct bgp *bgp)
 	zlog_info("BGP-LS: Module terminated for instance %s", bgp->name_pretty);
 }
 
-
-/* Flag if the route is injectable into BGP-LS.
- * This would be following category:
- * Non-imported route,
- * Non-BGP-LS imported route,
- */
-bool is_route_injectable_into_bgp_ls_non_supp(struct bgp_path_info *pi)
-{
-	// struct bgp_path_info *parent_pi;
-	// struct bgp_table *table;
-	// struct bgp_dest *dest;
-
-	// if (pi->sub_type != BGP_ROUTE_IMPORTED || !pi->extra ||
-	//     !pi->extra->vrfleak || !pi->extra->vrfleak->parent)
-	// 	return true;
-
-	// parent_pi = (struct bgp_path_info *)pi->extra->vrfleak->parent;
-	// dest = parent_pi->net;
-	// if (!dest)
-	// return true;
-	// table = bgp_dest_table(dest);
-	// if (table &&
-	// 	table->afi == AFI_L2VPN &&
-	// 	table->safi == SAFI_EVPN)
-	// 		return false;
-
-	return true;
-}
-
-/* Flag if the route is injectable into BGP-LS.
- * This would be following category:
- * Non-imported route,
- * Non-BGP-LS imported route,
- * Non Aggregate suppressed route.
- */
-bool is_route_injectable_into_bgp_ls(struct bgp_path_info *pi)
-{
-	// /* do not import aggr suppressed routes */
-	// if (bgp_path_suppressed(pi))
-	// 	return false;
-
-	return is_route_injectable_into_bgp_ls_non_supp(pi);
-}
-
 /*
  * ===========================================================================
  * BGP Topology Export (BGP-only fabrics)
@@ -1110,14 +1066,14 @@ int bgp_ls_originate_bgp_prefix(struct bgp *bgp, afi_t afi, safi_t safi, struct 
 	}
 
 	if (safi != SAFI_UNICAST) {
-		zlog_info("bgp_ls_originate_bgp_prefix supports only SAFI_UNICAST");
+		zlog_info("%s supports only SAFI_UNICAST", __func__);
 		return 0;
 	}
 
 	// /* Only advertise locally originated routes */
 	// if (path->peer != bgp->peer_self) {
-	// 	/* This is not our route, skip it */
-	// 	return 0;
+	//	/* This is not our route, skip it */
+	//	return 0;
 	// }
 
 	/* Get local peer for route origination */
@@ -1180,21 +1136,21 @@ int bgp_ls_originate_bgp_prefix(struct bgp *bgp, afi_t afi, safi_t safi, struct 
 		nlri.nlri_data.prefix.prefix_desc.bgp_route_type = BGP_LS_BGP_RT_REDISTRIBUTED;
 	/* Locally originated route */
 	// if (path->sub_type == BGP_ROUTE_STATIC)
-	// 	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
-	// 		BGP_LS_BGP_ROUTE_TYPE_STATIC;
+	//	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
+	//		BGP_LS_BGP_ROUTE_TYPE_STATIC;
 	// else if (path->sub_type == BGP_ROUTE_AGGREGATE)
-	// 	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
-	// 		BGP_LS_BGP_ROUTE_TYPE_AGGREGATE;
+	//	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
+	//		BGP_LS_BGP_ROUTE_TYPE_AGGREGATE;
 	// else if (path->sub_type == BGP_ROUTE_REDISTRIBUTE)
-	// 	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
-	// 		BGP_LS_BGP_ROUTE_TYPE_REDISTRIBUTED;
+	//	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
+	//		BGP_LS_BGP_ROUTE_TYPE_REDISTRIBUTED;
 	// else
-	// 	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
-	// 		BGP_LS_BGP_ROUTE_TYPE_LOCAL;
+	//	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
+	//		BGP_LS_BGP_ROUTE_TYPE_LOCAL;
 	// } else {
-	// 	/* Should not happen since we checked peer == peer_self above */
-	// 	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
-	// 		BGP_LS_BGP_ROUTE_TYPE_EXTERNAL_BGP;
+	//	/* Should not happen since we checked peer == peer_self above */
+	//	nlri.nlri_data.prefix.prefix_desc.bgp_route_type =
+	//		BGP_LS_BGP_ROUTE_TYPE_EXTERNAL_BGP;
 	// }
 	BGP_LS_TLV_SET(nlri.nlri_data.prefix.prefix_desc.present_tlvs,
 		       BGP_LS_PREFIX_DESC_BGP_ROUTE_TYPE_BIT);
@@ -1291,6 +1247,7 @@ int bgp_ls_export_bgp_topology(struct bgp *bgp)
 	/* Export locally advertised BGP prefixes as Prefix NLRIs */
 	/* Iterate through BGP RIB for IPv4 and IPv6 unicast */
 	afi_t afis[] = { AFI_IP, AFI_IP6 };
+
 	for (int i = 0; i < 2; i++) {
 		afi_t afi = afis[i];
 		struct bgp_dest *dest;
@@ -1304,6 +1261,7 @@ int bgp_ls_export_bgp_topology(struct bgp *bgp)
 		for (dest = bgp_table_top(bgp->rib[afi][SAFI_UNICAST]); dest;
 		     dest = bgp_route_next(dest)) {
 			const struct prefix *prefix = bgp_dest_get_prefix(dest);
+
 			zlog_debug("BGP-LS: Processing BGP route %pFX for Prefix NLRI origination",
 				   prefix);
 			/* Iterate through all paths for this destination */
@@ -1312,15 +1270,16 @@ int bgp_ls_export_bgp_topology(struct bgp *bgp)
 					   prefix);
 				/* Only process best paths that are locally originated */
 				// if (!CHECK_FLAG(path->flags, BGP_PATH_SELECTED))
-				// 	continue;
+				//	continue;
 
 				// if (path->peer != bgp->peer_self)
-				// 	continue;
+				//	continue;
 
 				/* Generate Prefix NLRI for this route */
 				if (bgp_ls_originate_bgp_prefix(bgp, afi, SAFI_UNICAST, dest,
 								path) != 0) {
 					const struct prefix *p = bgp_dest_get_prefix(dest);
+
 					zlog_warn("BGP-LS: Failed to originate prefix NLRI for %pFX",
 						  p);
 					/* Continue to process remaining prefixes */
@@ -1343,16 +1302,8 @@ void bgp_ls_withdraw_all(struct bgp *bgp)
 
 	table = bgp->rib[AFI_BGP_LS][SAFI_BGP_LS];
 
-	// for (dest = bgp_table_top(table); dest; dest = bgp_route_next(dest))
-	// frr_each (bgp_ls_nlri_hash, table->ls_nlri_hash, ls_nlri) {
-	// 	dest = ls_nlri->dest;
-	// 	for (pi = bgp_dest_get_bgp_path_info(dest); pi; pi = pi->next)
-	// 		if (pi->extra && pi->extra->ls_nlri)
-	// 			bgp_ls_withdraw(bgp, pi->extra->ls_nlri);
-
-	for (dest = bgp_table_top(table); dest; dest = bgp_route_next(dest)) {
+	for (dest = bgp_table_top(table); dest; dest = bgp_route_next(dest))
 		bgp_ls_withdraw(bgp, dest->ls_nlri);
-	}
 }
 
 int bgp_ls_withdraw_bgp_link(struct bgp *bgp, struct peer *peer)
@@ -1378,72 +1329,28 @@ int bgp_ls_withdraw_bgp_link(struct bgp *bgp, struct peer *peer)
 	table = bgp->rib[AFI_BGP_LS][SAFI_BGP_LS];
 
 	for (dest = bgp_table_top(table); dest; dest = bgp_route_next(dest)) {
-		zlog_info("bgp_ls_withdraw_bgp_link 1");
-
 		if (dest->ls_nlri->nlri_type != BGP_LS_NLRI_TYPE_LINK)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_link 2");
 		if (dest->ls_nlri->nlri_data.link.protocol_id != BGP_LS_PROTO_BGP)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_link 3");
 
 		if (dest->ls_nlri->nlri_data.link.local_node.asn != bgp->as)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_link 4");
 
 		if (dest->ls_nlri->nlri_data.link.remote_node.asn != peer->as)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_link 5");
 
 		if (!IPV4_ADDR_SAME(&dest->ls_nlri->nlri_data.link.local_node.bgp_router_id,
 				    &bgp->router_id))
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_link 6");
 
 		if (!IPV4_ADDR_SAME(&dest->ls_nlri->nlri_data.link.remote_node.bgp_router_id,
 				    &peer->remote_id))
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_link 7 ");
 
 		bgp_ls_withdraw(bgp, dest->ls_nlri);
 		break;
 	}
-
-	// // for (dest = bgp_table_top(table); dest; dest = bgp_route_next(dest))
-	// frr_each (bgp_ls_nlri_hash, table->ls_nlri_hash, ls_nlri) {
-	// 	dest = ls_nlri->dest;
-	// 	for (bpi = bgp_dest_get_bgp_path_info(dest); bpi; bpi = bpi->next) {
-	// 		if (!bpi->extra || !bpi->extra->ls_nlri)
-	// 			continue;
-
-	// 		zlog_info("bgp_ls_withdraw_bgp_link 1");
-
-	// 		if (bpi->extra->ls_nlri->nlri_type != BGP_LS_NLRI_TYPE_LINK)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_link 2");
-	// 		if (bpi->extra->ls_nlri->nlri_data.link.protocol_id != BGP_LS_PROTO_BGP)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_link 3");
-
-	// 		if (bpi->extra->ls_nlri->nlri_data.link.local_node.asn != bgp->as)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_link 4");
-
-	// 		if (bpi->extra->ls_nlri->nlri_data.link.remote_node.asn != peer->as)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_link 5");
-
-	// 		if (!IPV4_ADDR_SAME(&bpi->extra->ls_nlri->nlri_data.link.local_node.bgp_router_id, &bgp->router_id))
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_link 6");
-
-	// 		if (!IPV4_ADDR_SAME(&bpi->extra->ls_nlri->nlri_data.link.remote_node.bgp_router_id, &peer->remote_id))
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_link 7 ");
-
-	// 		bgp_ls_withdraw(bgp, bpi->extra->ls_nlri);
-	// 	}
-	// }
 
 	return 0;
 }
@@ -1486,84 +1393,32 @@ int bgp_ls_withdraw_bgp_prefix(struct bgp *bgp, afi_t afi, safi_t safi, struct b
 	table = bgp->rib[AFI_BGP_LS][SAFI_BGP_LS];
 
 	for (bn = bgp_table_top(table); bn; bn = bgp_route_next(bn)) {
-		zlog_info("bgp_ls_withdraw_bgp_prefix 1 - p=%pFX", p);
-
 		if (bn->ls_nlri->nlri_data.prefix.protocol_id != BGP_LS_PROTO_BGP)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_prefix 2");
 
 		if (p->family == AF_INET && bn->ls_nlri->nlri_type != BGP_LS_NLRI_TYPE_IPV4_PREFIX)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_prefix 3");
 
 		if (p->family == AF_INET6 && bn->ls_nlri->nlri_type != BGP_LS_NLRI_TYPE_IPV6_PREFIX)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_prefix 4 - %pFX and %pFX", p,
-			  &bn->ls_nlri->nlri_data.prefix.prefix_desc.prefix);
 
 		if (bn->ls_nlri->nlri_data.prefix.local_node.asn != bgp->as)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_prefix 5");
 
 		if (!IPV4_ADDR_SAME(&bn->ls_nlri->nlri_data.prefix.local_node.bgp_router_id,
 				    &bgp->router_id))
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_prefix 6");
 
 		if ((route_type != BGP_LS_BGP_RT_ATTACHED) &&
 		    bn->ls_nlri->nlri_data.prefix.prefix_desc.bgp_route_type != route_type)
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_prefix 7");
 
 		if (!prefix_same(&bn->ls_nlri->nlri_data.prefix.prefix_desc.prefix, p))
 			continue;
-		zlog_info("bgp_ls_withdraw_bgp_prefix 8");
 
 		bgp_ls_withdraw(bgp, bn->ls_nlri);
 		break;
 	}
-
-	// // for (dest = bgp_table_top(table); dest; dest = bgp_route_next(dest))
-	// frr_each (bgp_ls_nlri_hash, table->ls_nlri_hash, ls_nlri) {
-	// 	dest = ls_nlri->dest;
-	// 	for (bpi = bgp_dest_get_bgp_path_info(dest); bpi; bpi = bpi->next) {
-	// 		if (!bpi->extra || !bpi->extra->ls_nlri)
-	// 			continue;
-
-	// 		zlog_info("bgp_ls_withdraw_bgp_prefix 1");
-
-	// 		if (bpi->extra->ls_nlri->nlri_data.prefix.protocol_id != BGP_LS_PROTO_BGP)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_prefix 2");
-
-	// 		if (p->family == AF_INET && bpi->extra->ls_nlri->nlri_type != BGP_LS_NLRI_TYPE_IPV4_PREFIX)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_prefix 3");
-
-	// 		if (p->family == AF_INET6 && bpi->extra->ls_nlri->nlri_type != BGP_LS_NLRI_TYPE_IPV6_PREFIX)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_prefix 4");
-
-	// 		if (bpi->extra->ls_nlri->nlri_data.prefix.local_node.asn != bgp->as)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_prefix 5");
-
-	// 		if (!IPV4_ADDR_SAME(&bpi->extra->ls_nlri->nlri_data.prefix.local_node.bgp_router_id, &bgp->router_id))
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_prefix 6");
-
-	// 		if (bpi->extra->ls_nlri->nlri_data.prefix.prefix_desc.bgp_route_type != route_type)
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_prefix 7");
-
-	// 		if (!prefix_same(&bpi->extra->ls_nlri->nlri_data.prefix.prefix_desc.prefix, p))
-	// 			continue;
-	// 		zlog_info("bgp_ls_withdraw_bgp_prefix 8");
-
-	// 		bgp_ls_withdraw(bgp, bpi->extra->ls_nlri);
-	// 		break;
-	// 	}
-	// }
 
 	return 0;
 }

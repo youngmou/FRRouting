@@ -33,12 +33,12 @@ Description:
 
 BGP-LS NLRIs expected (advertised by each router):
 - Node NLRIs: Each router advertises its own node (ASN + BGP Router-ID)
-- Link NLRIs: 
+- Link NLRIs:
   * r1 advertises link to r2 (IPv4 iBGP, with local/remote identifiers and addresses)
   * r2 advertises link to r1 (IPv4 iBGP, with local/remote identifiers and addresses)
   * r3 advertises link to r4 (IPv6 eBGP, with local/remote identifiers and addresses)
   * r4 advertises link to r3 (IPv6 eBGP, with local/remote identifiers and addresses)
-- Prefix NLRIs: 
+- Prefix NLRIs:
   * r1 advertises loopback 10.1.1.1/32 and static route 192.0.2.0/24
   * r2 advertises loopback 10.2.2.2/32
   * r4 advertises loopback 10.4.4.4/32 and static route 198.51.100.0/24
@@ -83,13 +83,10 @@ def count_node_nlris(data, bgp_router_id, asn=None):
     if "routes" in data:
         for nlri_key, route_list in data["routes"].items():
             all_routes.extend(route_list)
-    
     nodes = [r for r in all_routes if r.get("nlri", {}).get("nlriType") == "node" and
              r.get("nlri", {}).get("localNodeDescriptors", {}).get("bgpRouterId") == bgp_router_id]
-    
     if asn is not None:
         nodes = [r for r in nodes if r.get("nlri", {}).get("localNodeDescriptors", {}).get("asn") == asn]
-    
     return nodes
 
 

@@ -1071,23 +1071,6 @@ struct bpacket *subgroup_withdraw_packet(struct update_subgroup *subgrp)
 				continue;
 			}
 
-			// if (pi && pi->extra && pi->extra->ls_nlri) {
-			// 	ls_nlri = pi->extra->ls_nlri;
-
-			// 	/* Encode the BGP-LS NLRI into the stream */
-			// 	if (bgp_ls_encode_nlri(s, ls_nlri) < 0) {
-			// 		flog_err(EC_BGP_UPDATE_SND,
-			// 			 "Failed to encode BGP-LS NLRI withdrawal");
-			// 		bgp_adj_out_remove_subgroup(dest, adj, subgrp);
-			// 		continue;
-			// 	}
-			// } else {
-			// 	flog_err(EC_BGP_UPDATE_SND,
-			// 		 "BGP-LS withdrawal missing ls_nlri data");
-			// 	bgp_adj_out_remove_subgroup(dest, adj, subgrp);
-			// 	continue;
-			// }
-
 			num_pfx++;
 
 			if (bgp_debug_update(NULL, NULL, subgrp->update_group, 0))

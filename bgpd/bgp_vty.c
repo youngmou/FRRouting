@@ -19235,14 +19235,11 @@ DEFUN(bgp_ls_distribute_linkstate,
 		vty_out(vty, "%% Failed to export BGP topology\n");
 		return CMD_WARNING;
 	}
-	if (BGP_DEBUG(linkstate, LINKSTATE)) {
+	if (BGP_DEBUG(linkstate, LINKSTATE))
 		vty_out(vty, "BGP-LS: BGP topology exported\n");
-	}
-	// }
 
-	if (BGP_DEBUG(linkstate, LINKSTATE)) {
+	if (BGP_DEBUG(linkstate, LINKSTATE))
 		vty_out(vty, "BGP-LS: BGP redistribution enabled\n");
-	}
 
 	return CMD_SUCCESS;
 }
@@ -19261,9 +19258,8 @@ DEFUN(no_bgp_ls_distribute_linkstate,
 
 	// bgp_redist_del(bgp, AFI_BGP_LS, ZEBRA_ROUTE_BGP, 0);
 
-	if (BGP_DEBUG(linkstate, LINKSTATE)) {
+	if (BGP_DEBUG(linkstate, LINKSTATE))
 		vty_out(vty, "BGP-LS: BGP redistribution disabled\n");
-	}
 
 	// TODO: Withdraw previously advertised BGP topology NLRIs?
 	// TODO: Save status of bgp ls into bgp ls data structure?

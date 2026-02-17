@@ -6459,7 +6459,7 @@ void bgp_update(struct peer *peer, const struct prefix *p, uint32_t addpath_id,
 	}
 #endif
 
-	if (SAFI_UNICAST == safi && bgp->inst_type == BGP_INSTANCE_TYPE_DEFAULT && bgp->ls_info &&
+	if (safi == SAFI_UNICAST && bgp->inst_type == BGP_INSTANCE_TYPE_DEFAULT && bgp->ls_info &&
 	    bgp->ls_info->enable_distribution)
 		bgp_ls_originate_bgp_prefix(bgp, afi, safi, dest, new);
 
@@ -10795,8 +10795,6 @@ void bgp_redistribute_delete(struct bgp *bgp, struct prefix *p, uint8_t type,
 	struct bgp_path_info *pi;
 	struct bgp_redist *red;
 
-	zlog_info("bgp_redistribute_delete %pFX", p);
-
 	afi = family2afi(p->family);
 	frrtrace(4, frr_bgp, bgp_redistribute_delete_zrecv, bgp, p, type, instance);
 
@@ -14444,72 +14442,6 @@ void route_vty_out_detail_header(struct vty *vty, struct bgp *bgp,
 				json_object_int_add(json, "pathCount", count);
 		}
 	}
-
-	// /* Display BGP-LS attributes if this is link-state SAFI */
-	// if (safi == SAFI_BGP_LS && !json) {
-	// 	for (pi = bgp_dest_get_bgp_path_info(dest); pi; pi = pi->next) {
-	// 		if (pi->attr && pi->attr->ls_attr) {
-	// 			struct bgp_ls_attr *ls_attr = pi->attr->ls_attr;
-
-	// 			vty_out(vty, "      Link-state:");
-
-	// 			/* Node Name */
-	// 			if (ls_attr->present_tlvs &
-	// 			    (1ULL << BGP_LS_ATTR_NODE_NAME_BIT)) {
-	// 				vty_out(vty, " Node-name: %s",
-	// 					ls_attr->node_name ? ls_attr->node_name : "(null)");
-	// 			}
-
-	// 			/* Local TE Router-ID (IPv4) */
-	// 			if (ls_attr->present_tlvs &
-	// 			    (1ULL << BGP_LS_ATTR_IPV4_ROUTER_ID_LOCAL_BIT)) {
-	// 				vty_out(vty, ", Local TE Router-ID: %pI4",
-	// 					&ls_attr->ipv4_router_id_local);
-	// 			}
-
-	// 			/* Local TE Router-ID (IPv6) - on new line */
-	// 			if (ls_attr->present_tlvs &
-	// 			    (1ULL << BGP_LS_ATTR_IPV6_ROUTER_ID_LOCAL_BIT)) {
-	// 				vty_out(vty, "\n                   Local TE Router-ID: %pI6",
-	// 					&ls_attr->ipv6_router_id_local);
-	// 			}
-
-	// 			/* Link bandwidth and metric */
-	// 			if (ls_attr->present_tlvs &
-	// 			    (1ULL << BGP_LS_ATTR_MAX_LINK_BW_BIT)) {
-	// 				vty_out(vty, "\n                   max-link-bw (kbits/sec): %.0f",
-	// 					ls_attr->max_link_bw / 1000.0);
-	// 			}
-
-	// 			if (ls_attr->present_tlvs &
-	// 			    (1ULL << BGP_LS_ATTR_MAX_RESV_BW_BIT)) {
-	// 				vty_out(vty, ", max-reserv-link-bw (kbits/sec): %.0f",
-	// 					ls_attr->max_resv_bw / 1000.0);
-	// 			}
-
-	// 			if (ls_attr->present_tlvs &
-	// 			    (1ULL << BGP_LS_ATTR_UNRESV_BW_BIT)) {
-	// 				vty_out(vty, "\n                   max-unreserv-link-bw (kbits/sec):");
-	// 				for (int i = 0; i < 8; i++)
-	// 					vty_out(vty, " %.0f", ls_attr->unreserved_bw[i] / 1000.0);
-	// 			}
-
-	// 			if (ls_attr->present_tlvs & (1ULL << BGP_LS_ATTR_IGP_METRIC_BIT)) {
-	// 				vty_out(vty, " metric: %u", ls_attr->igp_metric);
-	// 			}
-
-	// 			/* Prefix Metric */
-	// 			if (ls_attr->present_tlvs &
-	// 			    (1ULL << BGP_LS_ATTR_PREFIX_METRIC_BIT)) {
-	// 				vty_out(vty, "\n                   Metric: %u",
-	// 					ls_attr->prefix_metric);
-	// 			}
-
-	// 			vty_out(vty, "\n");
-	// 			break; /* Only display for first path */
-	// 		}
-	// 	}
-	// }
 }
 
 static void bgp_show_path_info(const struct prefix_rd *pfx_rd, struct bgp_dest *bgp_node,
