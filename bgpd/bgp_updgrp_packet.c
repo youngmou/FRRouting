@@ -44,6 +44,7 @@
 #include "bgpd/bgp_addpath.h"
 #include "bgpd/bgp_trace.h"
 #include "bgpd/bgp_ls_nlri.h"
+#include "bgpd/bgp_ls.h"
 
 /********************
  * PRIVATE FUNCTIONS
@@ -1069,6 +1070,23 @@ struct bpacket *subgroup_withdraw_packet(struct update_subgroup *subgrp)
 				bgp_adj_out_remove_subgroup(dest, adj, subgrp);
 				continue;
 			}
+
+			// if (pi && pi->extra && pi->extra->ls_nlri) {
+			// 	ls_nlri = pi->extra->ls_nlri;
+
+			// 	/* Encode the BGP-LS NLRI into the stream */
+			// 	if (bgp_ls_encode_nlri(s, ls_nlri) < 0) {
+			// 		flog_err(EC_BGP_UPDATE_SND,
+			// 			 "Failed to encode BGP-LS NLRI withdrawal");
+			// 		bgp_adj_out_remove_subgroup(dest, adj, subgrp);
+			// 		continue;
+			// 	}
+			// } else {
+			// 	flog_err(EC_BGP_UPDATE_SND,
+			// 		 "BGP-LS withdrawal missing ls_nlri data");
+			// 	bgp_adj_out_remove_subgroup(dest, adj, subgrp);
+			// 	continue;
+			// }
 
 			num_pfx++;
 

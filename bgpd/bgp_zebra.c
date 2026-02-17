@@ -57,6 +57,7 @@
 #include "bgpd/bgp_lcommunity.h"
 #include "bgpd/bgp_srv6.h"
 #include "bgpd/bgp_ls_ted.h"
+#include "bgpd/bgp_ls.h"
 
 /* All information about zebra. */
 struct zclient *bgp_zclient = NULL;
@@ -182,6 +183,16 @@ static void bgp_nbr_connected_delete(struct bgp *bgp, struct nbr_connected *ifc,
 		    && (strcmp(peer->conf_if, ifc->ifp->name) == 0)) {
 			peer_set_last_reset(peer, PEER_DOWN_NBR_ADDR_DEL);
 			BGP_EVENT_ADD(peer->connection, BGP_Stop);
+
+			// zlog_info("Found PEER");
+			
+			// /* Generate Link NLRI for BGP session (local -> peer) */
+			// if (bgp && bgp->ls_info && bgp->ls_info->enable_distribution) {
+			// 	zlog_info("calling withdraw link");
+			// 	if (bgp_ls_withdraw_bgp_link(bgp, peer) != 0) {
+			// 		zlog_warn("BGP-LS: Failed to originate link NLRI for peer %s", peer->host);
+			// 	}
+			// }
 		}
 	}
 	/* Free neighbor also, if we're asked to. */
@@ -442,6 +453,29 @@ static int bgp_interface_address_delete(ZAPI_CALLBACK_ARGS)
 		for (ALL_LIST_ELEMENTS(bgp->peer, node, nnode, peer)) {
 			afi_t afi;
 			safi_t safi;
+
+			// /* Generate Link NLRI for BGP session (local -> peer) */
+			// if (bgp && bgp->ls_info && bgp->ls_info->enable_distribution) {
+
+			// 	if (addr->family == AF_INET6 && !IN6_IS_ADDR_LINKLOCAL(&addr->u.prefix6) &&
+			// 		memcmp(&peer->nexthop.v6_global, &addr->u.prefix6, IPV6_MAX_BYTELEN) !=
+			// 			0)
+			// 		continue;
+
+			// 	if (addr->family == AF_INET6 && IN6_IS_ADDR_LINKLOCAL(&addr->u.prefix6) &&
+			// 		memcmp(&peer->nexthop.v6_local, &addr->u.prefix6, IPV6_MAX_BYTELEN) !=
+			// 			0)
+			// 		continue;
+
+			// 	if (addr->family == AF_INET &&
+			// 		memcmp(&peer->nexthop.v4, &addr->u.prefix4, IPV4_MAX_BYTELEN) !=
+			// 			0)
+			// 		continue;
+					
+			// 	if (bgp_ls_withdraw_bgp_link(bgp, peer) != 0) {
+			// 		zlog_warn("BGP-LS: Failed to originate link NLRI for peer %s", peer->host);
+			// 	}
+			// }
 
 			if (addr->family == AF_INET)
 				continue;

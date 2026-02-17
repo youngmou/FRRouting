@@ -43,6 +43,7 @@
 #include "bgpd/bgp_zebra.h"
 #include "bgpd/bgp_vty.h"
 #include "bgpd/bgp_trace.h"
+#include "bgpd/bgp_ls.h"
 
 DEFINE_HOOK(peer_backward_transition, (struct peer * peer), (peer));
 DEFINE_HOOK(peer_status_changed, (struct peer * peer), (peer));
@@ -1963,6 +1964,8 @@ enum bgp_fsm_state_progress bgp_stop(struct peer_connection *connection)
 
 	peer->nsf_af_count = 0;
 
+	zlog_info("bgp_stop 1");
+
 	if (peer_dynamic_neighbor_no_nsf(peer) &&
 	    !(CHECK_FLAG(peer->flags, PEER_FLAG_DELETE))) {
 		if (bgp_debug_neighbor_events(peer))
@@ -1972,15 +1975,18 @@ enum bgp_fsm_state_progress bgp_stop(struct peer_connection *connection)
 		peer_delete(peer);
 		return BGP_FSM_FAILURE_AND_DELETE;
 	}
+	zlog_info("bgp_stop 2");
 
 	/* Can't do this in Clearing; events are used for state transitions */
 	if (connection->status != Clearing) {
 		/* Delete all existing events of the peer */
 		event_cancel_event_ready(bm->master, connection);
 	}
+	zlog_info("bgp_stop 3");
 
 	/* Increment Dropped count. */
 	if (peer_established(connection)) {
+	zlog_info("bgp_stop 4");
 		peer->dropped++;
 
 		if (peer->bfd_config && (peer->last_reset == PEER_DOWN_UPDATE_SOURCE_CHANGE ||
@@ -2053,10 +2059,18 @@ enum bgp_fsm_state_progress bgp_stop(struct peer_connection *connection)
 			zlog_debug("%s remove from all update group for %s", peer->host,
 				   bgp_peer_get_connection_direction_string(connection));
 		update_group_remove_peer_afs(peer);
+		zlog_info("bgp_stop 7");
+
+	/* Generate Link NLRI for BGP session (local -> peer) */
+	if (bgp && bgp->ls_info && bgp->ls_info->enable_distribution)
+	if (bgp_ls_withdraw_bgp_link(bgp, peer) != 0) {
+		zlog_warn("BGP-LS: Failed to originate link NLRI for peer %s", peer->host);
+	}
 
 		/* Reset peer synctime */
 		peer->synctime = 0;
 	}
+	zlog_info("bgp_stop 8");
 
 	/* stop keepalives */
 	bgp_keepalives_off(connection);
@@ -2843,6 +2857,12 @@ bgp_establish(struct peer_connection *connection)
 				SET_FLAG(peer->af_sflags[afi][safi],
 					 PEER_STATUS_ORF_WAIT_REFRESH);
 	}
+
+	/* Generate Link NLRI for BGP session (local -> peer) */
+	if (bgp && bgp->ls_info && bgp->ls_info->enable_distribution)
+		if (bgp_ls_originate_bgp_link(bgp, peer) != 0) {
+			zlog_warn("BGP-LS: Failed to originate link NLRI for peer %s", peer->host);
+		}
 
 	bgp_announce_peer(peer);
 
