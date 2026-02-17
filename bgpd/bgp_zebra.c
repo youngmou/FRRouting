@@ -185,7 +185,7 @@ static void bgp_nbr_connected_delete(struct bgp *bgp, struct nbr_connected *ifc,
 			BGP_EVENT_ADD(peer->connection, BGP_Stop);
 
 			// zlog_info("Found PEER");
-			
+
 			// /* Generate Link NLRI for BGP session (local -> peer) */
 			// if (bgp && bgp->ls_info && bgp->ls_info->enable_distribution) {
 			// 	zlog_info("calling withdraw link");
@@ -471,7 +471,7 @@ static int bgp_interface_address_delete(ZAPI_CALLBACK_ARGS)
 			// 		memcmp(&peer->nexthop.v4, &addr->u.prefix4, IPV4_MAX_BYTELEN) !=
 			// 			0)
 			// 		continue;
-					
+
 			// 	if (bgp_ls_withdraw_bgp_link(bgp, peer) != 0) {
 			// 		zlog_warn("BGP-LS: Failed to originate link NLRI for peer %s", peer->host);
 			// 	}

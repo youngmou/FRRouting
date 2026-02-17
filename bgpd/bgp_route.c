@@ -10778,10 +10778,9 @@ void bgp_redistribute_add(struct bgp *bgp, struct prefix *p,
 
 		// if (advertise_bgp_ls_routes(bgp, afi) &&
 		//     is_route_injectable_into_bgp_ls(new))
-			// bgp_ls_export_route(bgp, bn, new, afi, SAFI_UNICAST);
+		// bgp_ls_export_route(bgp, bn, new, afi, SAFI_UNICAST);
 		if (bgp && bgp->ls_info && bgp->ls_info->enable_distribution)
-			bgp_ls_originate_bgp_prefix(bgp, afi, SAFI_UNICAST,
-				bn, new);
+			bgp_ls_originate_bgp_prefix(bgp, afi, SAFI_UNICAST, bn, new);
 	}
 
 	/* Unintern original. */
@@ -11347,7 +11346,8 @@ void route_vty_out(struct vty *vty, const struct prefix *p, struct bgp_path_info
 					vty_out(vty, "%*s", len, " ");
 			}
 		}
-	} else if ((p->family == AF_INET || safi == SAFI_BGP_LS) && !BGP_ATTR_MP_NEXTHOP_LEN_IP6(attr)) {
+	} else if ((p->family == AF_INET || safi == SAFI_BGP_LS) &&
+		   !BGP_ATTR_MP_NEXTHOP_LEN_IP6(attr)) {
 		if (json_paths) {
 			json_nexthop_global = json_object_new_object();
 
@@ -11380,7 +11380,8 @@ void route_vty_out(struct vty *vty, const struct prefix *p, struct bgp_path_info
 	}
 
 	/* IPv6 Next Hop */
-	else if ((p->family == AF_INET6 || safi == SAFI_BGP_LS) || BGP_ATTR_MP_NEXTHOP_LEN_IP6(attr)) {
+	else if ((p->family == AF_INET6 || safi == SAFI_BGP_LS) ||
+		 BGP_ATTR_MP_NEXTHOP_LEN_IP6(attr)) {
 		if (json_paths) {
 			bool ll_nexthop = IN6_IS_ADDR_LINKLOCAL(&attr->mp_nexthop_global);
 
@@ -13473,8 +13474,6 @@ static int bgp_show_regexp(struct vty *vty, struct bgp *bgp, const char *regstr,
 static int bgp_show_community(struct vty *vty, struct bgp *bgp,
 			      const char *comstr, int exact, afi_t afi,
 			      safi_t safi, uint16_t show_flags);
-
-
 
 
 static int bgp_show_table(struct vty *vty, struct bgp *bgp, afi_t afi, safi_t safi,

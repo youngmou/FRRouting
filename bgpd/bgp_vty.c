@@ -19231,13 +19231,13 @@ DEFUN(bgp_ls_distribute_linkstate,
 
 	/* Trigger BGP topology export if there are active BGP-LS neighbors */
 	// if (bgp_ls_has_active_neighbors(bgp)) {
-		if (bgp_ls_export_bgp_topology(bgp) != 0) {
-			vty_out(vty, "%% Failed to export BGP topology\n");
-			return CMD_WARNING;
-		}
-		if (BGP_DEBUG(linkstate, LINKSTATE)) {
-			vty_out(vty, "BGP-LS: BGP topology exported\n");
-		}
+	if (bgp_ls_export_bgp_topology(bgp) != 0) {
+		vty_out(vty, "%% Failed to export BGP topology\n");
+		return CMD_WARNING;
+	}
+	if (BGP_DEBUG(linkstate, LINKSTATE)) {
+		vty_out(vty, "BGP-LS: BGP topology exported\n");
+	}
 	// }
 
 	if (BGP_DEBUG(linkstate, LINKSTATE)) {

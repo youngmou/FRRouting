@@ -700,7 +700,9 @@ bool bgp_ls_nlri_validate(const struct bgp_ls_nlri *nlri)
 			return false;
 
 		/* IGP Router ID is mandatory (RFC 9552 Section 5.2.1.4) */
-		if (!BGP_LS_TLV_CHECK(n->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) && !BGP_LS_TLV_CHECK(n->local_node.present_tlvs, BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
+		if (!BGP_LS_TLV_CHECK(n->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
+		    !BGP_LS_TLV_CHECK(n->local_node.present_tlvs,
+				      BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
 			return false;
 
 		if (BGP_LS_TLV_CHECK(n->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
@@ -718,11 +720,16 @@ bool bgp_ls_nlri_validate(const struct bgp_ls_nlri *nlri)
 			return false;
 
 		/* Local node IGP Router ID is mandatory */
-		if (!BGP_LS_TLV_CHECK(l->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) && !BGP_LS_TLV_CHECK(l->local_node.present_tlvs, BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
+		if (!BGP_LS_TLV_CHECK(l->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
+		    !BGP_LS_TLV_CHECK(l->local_node.present_tlvs,
+				      BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
 			return false;
 
 		/* Remote node IGP Router ID is mandatory */
-		if (!BGP_LS_TLV_CHECK(l->remote_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) && !BGP_LS_TLV_CHECK(l->remote_node.present_tlvs, BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
+		if (!BGP_LS_TLV_CHECK(l->remote_node.present_tlvs,
+				      BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
+		    !BGP_LS_TLV_CHECK(l->remote_node.present_tlvs,
+				      BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
 			return false;
 
 		if ((BGP_LS_TLV_CHECK(l->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
@@ -743,7 +750,9 @@ bool bgp_ls_nlri_validate(const struct bgp_ls_nlri *nlri)
 			return false;
 
 		/* Local node IGP Router ID is mandatory */
-		if (!BGP_LS_TLV_CHECK(p->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) && !BGP_LS_TLV_CHECK(p->local_node.present_tlvs, BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
+		if (!BGP_LS_TLV_CHECK(p->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
+		    !BGP_LS_TLV_CHECK(p->local_node.present_tlvs,
+				      BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
 			return false;
 
 		if (BGP_LS_TLV_CHECK(p->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
@@ -765,7 +774,9 @@ bool bgp_ls_nlri_validate(const struct bgp_ls_nlri *nlri)
 			return false;
 
 		/* Local node IGP Router ID is mandatory */
-		if (!BGP_LS_TLV_CHECK(p->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) && !BGP_LS_TLV_CHECK(p->local_node.present_tlvs, BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
+		if (!BGP_LS_TLV_CHECK(p->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
+		    !BGP_LS_TLV_CHECK(p->local_node.present_tlvs,
+				      BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
 			return false;
 
 		if (BGP_LS_TLV_CHECK(p->local_node.present_tlvs, BGP_LS_NODE_DESC_IGP_ROUTER_BIT) &&
@@ -891,7 +902,7 @@ size_t bgp_ls_nlri_size(const struct bgp_ls_nlri *nlri)
 
 		/* BGP Route Type TLV */
 		if (BGP_LS_TLV_CHECK(p->prefix_desc.present_tlvs,
-			BGP_LS_PREFIX_DESC_BGP_ROUTE_TYPE_BIT))
+				     BGP_LS_PREFIX_DESC_BGP_ROUTE_TYPE_BIT))
 			size += BGP_LS_TLV_HDR_SIZE + BGP_LS_BGP_ROUTE_TYPE_SIZE;
 
 		break;
@@ -1190,7 +1201,8 @@ static unsigned int bgp_ls_prefix_hash_key_internal(const struct bgp_ls_nlri *nl
 		key = jhash_1word(prefix->prefix_desc.ospf_route_type, key);
 
 	/* Hash BGP route type if present */
-	if (BGP_LS_TLV_CHECK(prefix->prefix_desc.present_tlvs, BGP_LS_PREFIX_DESC_BGP_ROUTE_TYPE_BIT))
+	if (BGP_LS_TLV_CHECK(prefix->prefix_desc.present_tlvs,
+			     BGP_LS_PREFIX_DESC_BGP_ROUTE_TYPE_BIT))
 		key = jhash_1word(prefix->prefix_desc.bgp_route_type, key);
 
 	return key;
@@ -1637,7 +1649,8 @@ int bgp_ls_encode_node_descriptor(struct stream *s, const struct bgp_ls_node_des
 
 	/* BGP Router ID (TLV 516) - MANDATORY */
 	if (BGP_LS_TLV_CHECK(desc->present_tlvs, BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT)) {
-		written += stream_put_tlv_hdr(s, BGP_LS_TLV_BGP_ROUTER_ID, BGP_LS_BGP_ROUTER_ID_SIZE);
+		written += stream_put_tlv_hdr(s, BGP_LS_TLV_BGP_ROUTER_ID,
+					      BGP_LS_BGP_ROUTER_ID_SIZE);
 		stream_put_ipv4(s, desc->bgp_router_id.s_addr);
 		written += BGP_LS_BGP_ROUTER_ID_SIZE;
 	}
@@ -4318,7 +4331,8 @@ void bgp_ls_nlri_display(struct vty *vty, struct bgp_ls_nlri *nlri)
 			}
 		}
 		if (BGP_LS_TLV_CHECK(remote_node->present_tlvs, BGP_LS_NODE_DESC_BGP_ROUTER_ID_BIT))
-			vty_out(vty, "\tBGP Router Identifier: %pI4\n",  &remote_node->bgp_router_id);
+			vty_out(vty, "\tBGP Router Identifier: %pI4\n",
+				&remote_node->bgp_router_id);
 
 		/* Display Link Descriptor */
 		struct bgp_ls_link_descriptor *link_desc = &nlri->nlri_data.link.link_desc;
@@ -4400,9 +4414,10 @@ void bgp_ls_nlri_display(struct vty *vty, struct bgp_ls_nlri *nlri)
 			}
 			vty_out(vty, "\tOSPF Route Type: %s\n", ospf_rt_str);
 		}
-		
+
 		/* BGP Route Type */
-		if (BGP_LS_TLV_CHECK(prefix_desc->present_tlvs, BGP_LS_PREFIX_DESC_BGP_ROUTE_TYPE_BIT)) {
+		if (BGP_LS_TLV_CHECK(prefix_desc->present_tlvs,
+				     BGP_LS_PREFIX_DESC_BGP_ROUTE_TYPE_BIT)) {
 			const char *bgp_rt_str = NULL;
 			switch (prefix_desc->bgp_route_type) {
 			case BGP_LS_BGP_RT_LOCAL:

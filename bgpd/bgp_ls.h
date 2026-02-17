@@ -106,12 +106,12 @@ static inline bool advertise_bgp_ls_routes(const struct bgp *bgp_vrf, afi_t afi)
 extern bool is_route_injectable_into_bgp_ls_non_supp(struct bgp_path_info *pi);
 extern bool is_route_injectable_into_bgp_ls(struct bgp_path_info *pi);
 extern void bgp_bgp_ls_export_route(struct bgp *bgp, struct bgp_dest *dest,
-	struct bgp_path_info *pi, afi_t afi, safi_t safi);
+				    struct bgp_path_info *pi, afi_t afi, safi_t safi);
 extern void bgp_ls_export_route(struct bgp *bgp, struct bgp_dest *dest, struct bgp_path_info *pi,
-	afi_t afi, safi_t safi);
+				afi_t afi, safi_t safi);
 extern void bgp_ls_advertise_route(struct bgp *bgp_vrf, struct bgp_path_info *originator,
-	const struct prefix *p, struct attr *src_attr, afi_t afi,
-	safi_t safi, uint32_t addpath_id);
+				   const struct prefix *p, struct attr *src_attr, afi_t afi,
+				   safi_t safi, uint32_t addpath_id);
 
 /*
  * ===========================================================================
@@ -136,8 +136,8 @@ extern void bgp_ls_advertise_route(struct bgp *bgp_vrf, struct bgp_path_info *or
 extern int bgp_ls_export_bgp_topology(struct bgp *bgp);
 void bgp_ls_withdraw_all(struct bgp *bgp);
 int bgp_ls_withdraw_bgp_link(struct bgp *bgp, struct peer *peer);
-int bgp_ls_withdraw_bgp_prefix(struct bgp *bgp, afi_t afi, safi_t safi,
-	struct bgp_dest *dest, struct bgp_path_info *path);
+int bgp_ls_withdraw_bgp_prefix(struct bgp *bgp, afi_t afi, safi_t safi, struct bgp_dest *dest,
+			       struct bgp_path_info *path);
 
 /*
  * ===========================================================================
@@ -148,6 +148,6 @@ int bgp_ls_withdraw_bgp_prefix(struct bgp *bgp, afi_t afi, safi_t safi,
 extern int bgp_ls_originate_bgp_node(struct bgp *bgp);
 extern int bgp_ls_originate_bgp_link(struct bgp *bgp, struct peer *peer);
 extern int bgp_ls_originate_bgp_prefix(struct bgp *bgp, afi_t afi, safi_t safi,
-	struct bgp_dest *dest, struct bgp_path_info *path);
+				       struct bgp_dest *dest, struct bgp_path_info *path);
 
 #endif /* _FRR_BGP_LS_H */

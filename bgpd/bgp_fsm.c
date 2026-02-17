@@ -1986,7 +1986,7 @@ enum bgp_fsm_state_progress bgp_stop(struct peer_connection *connection)
 
 	/* Increment Dropped count. */
 	if (peer_established(connection)) {
-	zlog_info("bgp_stop 4");
+		zlog_info("bgp_stop 4");
 		peer->dropped++;
 
 		if (peer->bfd_config && (peer->last_reset == PEER_DOWN_UPDATE_SOURCE_CHANGE ||
@@ -2061,11 +2061,12 @@ enum bgp_fsm_state_progress bgp_stop(struct peer_connection *connection)
 		update_group_remove_peer_afs(peer);
 		zlog_info("bgp_stop 7");
 
-	/* Generate Link NLRI for BGP session (local -> peer) */
-	if (bgp && bgp->ls_info && bgp->ls_info->enable_distribution)
-	if (bgp_ls_withdraw_bgp_link(bgp, peer) != 0) {
-		zlog_warn("BGP-LS: Failed to originate link NLRI for peer %s", peer->host);
-	}
+		/* Generate Link NLRI for BGP session (local -> peer) */
+		if (bgp && bgp->ls_info && bgp->ls_info->enable_distribution)
+			if (bgp_ls_withdraw_bgp_link(bgp, peer) != 0) {
+				zlog_warn("BGP-LS: Failed to originate link NLRI for peer %s",
+					  peer->host);
+			}
 
 		/* Reset peer synctime */
 		peer->synctime = 0;
