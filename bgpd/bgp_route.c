@@ -11347,7 +11347,7 @@ void route_vty_out(struct vty *vty, const struct prefix *p, struct bgp_path_info
 					vty_out(vty, "%*s", len, " ");
 			}
 		}
-	} else if (p->family == AF_INET && !BGP_ATTR_MP_NEXTHOP_LEN_IP6(attr)) {
+	} else if ((p->family == AF_INET || safi == SAFI_BGP_LS) && !BGP_ATTR_MP_NEXTHOP_LEN_IP6(attr)) {
 		if (json_paths) {
 			json_nexthop_global = json_object_new_object();
 
@@ -11377,35 +11377,10 @@ void route_vty_out(struct vty *vty, const struct prefix *p, struct bgp_path_info
 			else
 				vty_out(vty, "%*s", len, " ");
 		}
-	} else if (safi == SAFI_BGP_LS) {
-		if (json_paths) {
-			json_nexthop_global = json_object_new_object();
-
-			json_object_string_addf(json_nexthop_global, "ip", "%pI4", &attr->nexthop);
-
-			if (path->peer->hostname)
-				json_object_string_add(json_nexthop_global, "hostname",
-						       path->peer->hostname);
-
-			json_object_string_add(json_nexthop_global, "afi", "ipv4");
-			json_object_boolean_true_add(json_nexthop_global, "used");
-		} else {
-			if (nexthop_hostname)
-				len = vty_out(vty, "%pI4(%s)%s", &attr->nexthop, nexthop_hostname,
-					      vrf_id_str);
-			else
-				len = vty_out(vty, "%pI4%s", &attr->nexthop, vrf_id_str);
-
-			len = wide ? (41 - len) : (16 - len);
-			if (len < 1)
-				vty_out(vty, "\n%*s", 38, " ");
-			else
-				vty_out(vty, "%*s", len, " ");
-		}
 	}
 
 	/* IPv6 Next Hop */
-	else if (p->family == AF_INET6 || BGP_ATTR_MP_NEXTHOP_LEN_IP6(attr)) {
+	else if ((p->family == AF_INET6 || safi == SAFI_BGP_LS) || BGP_ATTR_MP_NEXTHOP_LEN_IP6(attr)) {
 		if (json_paths) {
 			bool ll_nexthop = IN6_IS_ADDR_LINKLOCAL(&attr->mp_nexthop_global);
 

@@ -15,9 +15,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -44,9 +44,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -76,9 +76,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -108,9 +108,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -140,9 +140,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -172,9 +172,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -201,9 +201,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -233,9 +233,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -265,9 +265,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -297,9 +297,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -329,9 +329,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -361,9 +361,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -393,9 +393,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -425,9 +425,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -454,9 +454,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -486,9 +486,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -518,9 +518,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -550,9 +550,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -582,9 +582,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -614,9 +614,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -646,9 +646,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -678,9 +678,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -707,9 +707,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -739,9 +739,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -771,9 +771,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -803,9 +803,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -835,9 +835,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -867,9 +867,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
@@ -899,9 +899,9 @@
 				"origin": "incomplete",
 				"nexthops": [
 					{
-						"ip": "0.0.0.0",
+						"ip": "::",
 						"hostname": "r2",
-						"afi": "ipv4",
+						"afi": "ipv6",
 						"used": true
 					}
 				],
