@@ -19,6 +19,14 @@
 #include "northbound_db.h"
 #include "frr_pthread.h"
 
+extern "C" {
+#include "mgmt_defines.h"
+#include "mgmt_fe_client.h"
+}
+
+#include <cinttypes>
+#include <cstdio>
+#include <cstring>
 #include <iostream>
 #include <sstream>
 #include <memory>
@@ -43,6 +51,20 @@ static struct event_loop *main_master;
 static struct frr_pthread *fpt;
 
 static bool grpc_running;
+
+/* mgmtd frontend client: when set, gRPC uses FE API for config/state */
+static struct mgmt_fe_client *grpc_fe_client;
+static uint64_t grpc_fe_session_id;
+static uint64_t grpc_fe_client_id;
+static uint64_t grpc_fe_req_id_next;
+static bool grpc_fe_connected;
+static bool grpc_fe_session_ready;
+
+/* Pending GET: wait for get_tree_notify while pumping event loop */
+static pthread_mutex_t grpc_fe_pending_mtx = PTHREAD_MUTEX_INITIALIZER;
+static uint64_t grpc_fe_pending_req_id;
+static bool grpc_fe_pending_done;
+static std::string *grpc_fe_pending_result;
 
 #define grpc_debug(...)                                                        \
 	do {                                                                   \
@@ -411,6 +433,190 @@ static struct lyd_node *dnode_from_data_tree(const frr::DataTree *dt,
 	return dnode;
 }
 
+/* FE client get_tree_notify: runs on main thread, signals pending GET */
+static int grpc_fe_get_tree_notify(struct mgmt_fe_client *client,
+				   uintptr_t user_data, uint64_t client_id,
+				   uint64_t session_id, uintptr_t session_ctx,
+				   uint64_t req_id, enum mgmt_ds_id ds_id,
+				   LYD_FORMAT result_type, void *result,
+				   size_t len, int partial_error)
+{
+	(void)client;
+	(void)user_data;
+	(void)client_id;
+	(void)session_id;
+	(void)session_ctx;
+	(void)ds_id;
+	(void)result_type;
+	(void)partial_error;
+
+	if (req_id != grpc_fe_pending_req_id)
+		return 0;
+
+	pthread_mutex_lock(&grpc_fe_pending_mtx);
+	grpc_fe_pending_done = true;
+	if (grpc_fe_pending_result && result && len > 0)
+		grpc_fe_pending_result->assign((const char *)result, len);
+	pthread_mutex_unlock(&grpc_fe_pending_mtx);
+	return 0;
+}
+
+static void grpc_fe_connect_notify(struct mgmt_fe_client *client,
+				   uintptr_t user_data, bool connected)
+{
+	(void)client;
+	(void)user_data;
+	grpc_fe_connected = connected;
+}
+
+static void grpc_fe_session_notify(struct mgmt_fe_client *client,
+				   uintptr_t user_data, uint64_t client_id,
+				   bool create, bool success,
+				   uintptr_t session_id_val,
+				   uintptr_t user_session_client)
+{
+	(void)client;
+	(void)user_data;
+	(void)user_session_client;
+	if (create && success && client_id == grpc_fe_client_id) {
+		grpc_fe_session_id = (uint64_t)session_id_val;
+		grpc_fe_session_ready = true;
+	}
+}
+
+static grpc::Status grpc_fe_get_path_via_mgmtd(frr::DataTree *dt,
+					       const std::string &path,
+					       int type, LYD_FORMAT lyd_format,
+					       bool with_defaults)
+{
+	uint8_t flags;
+	uint8_t defaults = with_defaults ? GET_DATA_DEFAULTS_ALL
+					 : GET_DATA_DEFAULTS_TRIM;
+	uint64_t req_id;
+	struct event ev;
+	struct lyd_node *dnode = NULL;
+	struct lyd_node *dnode_config = NULL;
+	struct lyd_node *dnode_state = NULL;
+	LY_ERR err;
+	std::string result_store;
+
+	grpc_fe_pending_result = &result_store;
+
+	auto send_get = [&](uint8_t datastore, uint8_t get_flags) -> grpc::Status {
+		req_id = ++grpc_fe_req_id_next;
+		pthread_mutex_lock(&grpc_fe_pending_mtx);
+		grpc_fe_pending_req_id = req_id;
+		grpc_fe_pending_done = false;
+		result_store.clear();
+		pthread_mutex_unlock(&grpc_fe_pending_mtx);
+
+		if (mgmt_fe_send_get_data_req(
+			    grpc_fe_client, grpc_fe_session_id, req_id,
+			    datastore, LYD_LYB, get_flags, defaults,
+			    path.empty() ? "/" : path.c_str())) {
+			return grpc::Status(grpc::StatusCode::UNAVAILABLE,
+					    "Failed to send GET_DATA to mgmtd");
+		}
+
+		while (true) {
+			pthread_mutex_lock(&grpc_fe_pending_mtx);
+			if (grpc_fe_pending_done)
+				break;
+			pthread_mutex_unlock(&grpc_fe_pending_mtx);
+			if (event_fetch(main_master, &ev))
+				event_call(&ev);
+		}
+		pthread_mutex_unlock(&grpc_fe_pending_mtx);
+
+		if (result_store.empty())
+			return grpc::Status(grpc::StatusCode::INTERNAL,
+					    "No data from mgmtd");
+
+		uint32_t parse_opts = LYD_PARSE_ONLY;
+#ifdef LYD_PARSE_LYB_SKIP_CTX_CHECK
+		parse_opts |= LYD_PARSE_LYB_SKIP_CTX_CHECK;
+#endif
+		err = lyd_parse_data_mem(ly_native_ctx, result_store.data(),
+					LYD_LYB, parse_opts, 0, &dnode);
+		if (err != LY_SUCCESS) {
+			return grpc::Status(
+				grpc::StatusCode::INTERNAL,
+				std::string("Failed to parse mgmtd result: ") +
+					ly_errmsg(ly_native_ctx));
+		}
+		return grpc::Status::OK;
+	};
+
+	if (type == frr::GetRequest_DataType_CONFIG) {
+		flags = GET_DATA_FLAG_CONFIG;
+		grpc::Status st = send_get(MGMTD_DS_RUNNING, flags);
+		if (!st.ok()) {
+			grpc_fe_pending_result = nullptr;
+			return st;
+		}
+		dnode_config = dnode;
+		dnode = NULL;
+	} else if (type == frr::GetRequest_DataType_STATE) {
+		flags = GET_DATA_FLAG_STATE;
+		grpc::Status st = send_get(MGMTD_DS_OPERATIONAL, flags);
+		if (!st.ok()) {
+			grpc_fe_pending_result = nullptr;
+			return st;
+		}
+		dnode_state = dnode;
+		dnode = NULL;
+	} else {
+		/* ALL: get config and state, merge */
+		flags = GET_DATA_FLAG_CONFIG;
+		grpc::Status st = send_get(MGMTD_DS_RUNNING, flags);
+		if (!st.ok()) {
+			grpc_fe_pending_result = nullptr;
+			return st;
+		}
+		dnode_config = dnode;
+		dnode = NULL;
+
+		flags = GET_DATA_FLAG_STATE;
+		st = send_get(MGMTD_DS_OPERATIONAL, flags);
+		if (!st.ok()) {
+			yang_dnode_free(dnode_config);
+			grpc_fe_pending_result = nullptr;
+			return st;
+		}
+		dnode_state = dnode;
+		dnode = NULL;
+
+		if (lyd_merge_siblings(&dnode_state, dnode_config,
+				       LYD_MERGE_DESTRUCT) != LY_SUCCESS) {
+			yang_dnode_free(dnode_state);
+			yang_dnode_free(dnode_config);
+			grpc_fe_pending_result = nullptr;
+			return grpc::Status(grpc::StatusCode::INTERNAL,
+					    "Failed to merge config and state");
+		}
+		dnode = dnode_state;
+	}
+
+	struct lyd_node *dnode_final =
+		dnode ? dnode : (dnode_config ? dnode_config : dnode_state);
+	int validate_opts = (type == frr::GetRequest_DataType_CONFIG)
+				    ? LYD_VALIDATE_NO_STATE
+				    : 0;
+	err = lyd_validate_all(&dnode_final, ly_native_ctx, validate_opts, NULL);
+	if (err)
+		flog_warn(EC_LIB_LIBYANG, "%s: lyd_validate_all() failed: %s",
+			  __func__, ly_errmsg(ly_native_ctx));
+	if (!err)
+		err = data_tree_from_dnode(dt, dnode_final, lyd_format,
+					   with_defaults);
+	yang_dnode_free(dnode_final);
+	grpc_fe_pending_result = nullptr;
+	if (err)
+		return grpc::Status(grpc::StatusCode::INTERNAL,
+				    "Failed to dump data");
+	return grpc::Status::OK;
+}
+
 static struct lyd_node *get_dnode_config(const std::string &path)
 {
 	struct lyd_node *dnode;
@@ -440,6 +646,27 @@ static grpc::Status get_path(frr::DataTree *dt, const std::string &path,
 			     int type, LYD_FORMAT lyd_format,
 			     bool with_defaults)
 {
+	struct event ev;
+	int wait_rounds;
+
+	/* When running in mgmtd with FE client, use mgmtd for config/state */
+	if (grpc_fe_client && grpc_fe_connected && grpc_fe_session_ready)
+		return grpc_fe_get_path_via_mgmtd(dt, path, type, lyd_format,
+						  with_defaults);
+
+	/* Connected but session not ready yet: pump event loop so session reply can be processed */
+	if (grpc_fe_client && grpc_fe_connected && !grpc_fe_session_ready) {
+		for (wait_rounds = 0; wait_rounds < 500 && !grpc_fe_session_ready;
+		     wait_rounds++) {
+			if (event_fetch(main_master, &ev))
+				event_call(&ev);
+		}
+		if (grpc_fe_session_ready)
+			return grpc_fe_get_path_via_mgmtd(dt, path, type,
+							  lyd_format,
+							  with_defaults);
+	}
+
 	struct lyd_node *dnode_config = NULL;
 	struct lyd_node *dnode_state = NULL;
 	struct lyd_node *dnode_final;
@@ -460,6 +687,11 @@ static grpc::Status get_path(frr::DataTree *dt, const std::string &path,
 		if (!dnode_state) {
 			if (dnode_config)
 				yang_dnode_free(dnode_config);
+			/* In mgmtd, operational data is in the backend; try FE path if ready */
+			if (grpc_fe_client && grpc_fe_connected && grpc_fe_session_ready)
+				return grpc_fe_get_path_via_mgmtd(dt, path, type,
+								  lyd_format,
+								  with_defaults);
 			return grpc::Status(grpc::StatusCode::INVALID_ARGUMENT,
 					    "Failed to fetch operational data");
 		}
@@ -1271,6 +1503,14 @@ static int frr_grpc_finish(void)
 	pthread_join(fpt->thread, NULL);
 	frr_pthread_destroy(fpt);
 
+	if (grpc_fe_client) {
+		mgmt_fe_client_destroy(grpc_fe_client);
+		grpc_fe_client = NULL;
+		grpc_fe_session_id = 0;
+		grpc_fe_connected = false;
+		grpc_fe_session_ready = false;
+	}
+
 	// Fix protobuf 'memory leaks' during shutdown.
 	// https://groups.google.com/g/protobuf/c/4y_EmQiCGgs
 	google::protobuf::ShutdownProtobufLibrary();
@@ -1287,6 +1527,32 @@ static int frr_grpc_finish(void)
  */
 static void frr_grpc_module_very_late_init(struct event *event)
 {
+	const char *progname = frr_get_progname();
+
+	/*
+	 * gRPC northbound runs only on mgmtd and uses the mgmtd frontend client
+	 * API for config/state so it can configure and query all daemons.
+	 * When loaded in other daemons, do nothing.
+	 */
+	if (!progname || strcmp(progname, "mgmtd") != 0) {
+		zlog_info("gRPC module: only supported when loaded in mgmtd (current: %s), skipping",
+			  progname ? progname : "unknown");
+		return;
+	}
+
+	/* Create mgmtd frontend client so gRPC uses mgmtd for config/state */
+	static struct mgmt_fe_client_cbs fe_cbs = {
+		.client_connect_notify = grpc_fe_connect_notify,
+		.client_session_notify = grpc_fe_session_notify,
+		.get_tree_notify = grpc_fe_get_tree_notify,
+	};
+	grpc_fe_client_id = 1;
+	grpc_fe_client = mgmt_fe_client_create("grpc-nb", &fe_cbs, 0,
+					       main_master);
+	if (grpc_fe_client)
+		mgmt_fe_create_client_session(grpc_fe_client, grpc_fe_client_id,
+					     0);
+
 	const char *args = THIS_MODULE->load_args;
 	uint port = GRPC_DEFAULT_PORT;
 
@@ -1294,7 +1560,7 @@ static void frr_grpc_module_very_late_init(struct event *event)
 		port = std::stoul(args);
 		if (port < 1024 || port > UINT16_MAX) {
 			flog_err(EC_LIB_GRPC_INIT,
-				 "%s: port number must be between 1025 and %d",
+				 "%s: port number must be between 1024 and %d",
 				 __func__, UINT16_MAX);
 			goto error;
 		}
